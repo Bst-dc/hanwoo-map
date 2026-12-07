@@ -194,6 +194,7 @@ html.dz svg#map path.r,html.dz svg#map path.e{fill:var(--nodata) !important}
 .hubbar nav a{color:var(--ink);text-decoration:none;font-size:.94rem;padding:6px 10px;border-radius:6px}
 .hubbar nav a:hover{background:rgba(30,36,35,.08)}
 .hubbar nav a[aria-current="page"]{font-weight:800;box-shadow:inset 0 -2px 0 var(--accent)}
+html.dz.emb .hubbar,html.dz.emb .hubfoot{display:none}      /* 한우 정보 모음 랜딩의 오른쪽 화면(iframe) 안에서는 자체 메뉴줄을 숨긴다 */
 .hubfoot{margin-top:40px;border-top:2px solid var(--line);padding-top:18px;color:var(--muted);font-size:.85rem}
 .hubfoot a{color:var(--muted);margin-right:16px}
 .hubfoot p{max-width:46em}
@@ -329,6 +330,7 @@ html.dz svg#map path.r,html.dz svg#map path.e{fill:var(--nodata) !important}
 <script>
 const DZ = /[?&]mode=disease\b/.test(location.search) || document.documentElement.classList.contains('dz');   // 질병 현황 전용 화면
 if (DZ) document.documentElement.classList.add('dz');
+if (DZ && window.top !== window) document.documentElement.classList.add('emb');
 const DATA = __DATA__;
 const fmt = n => Number(n).toLocaleString('ko-KR');
 const $ = id => document.getElementById(id);
