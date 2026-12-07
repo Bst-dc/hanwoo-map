@@ -361,7 +361,7 @@ html.dzs-dark svg#tilemap .odot .core{stroke:#0e1621}
 const DZ = /[?&]mode=disease\b/.test(location.search) || document.documentElement.classList.contains('dz');   // 질병 현황 전용 화면
 if (DZ) document.documentElement.classList.add('dz');
 if (DZ && window.top !== window) document.documentElement.classList.add('emb');
-const STYLE = (() => { const s = DZ ? new URLSearchParams(location.search).get('style') : null; return ['clean', 'tile', 'dark'].includes(s) ? s : 'map'; })();   // 질병 화면 지도 모양
+const STYLE = (() => { const s = DZ ? new URLSearchParams(location.search).get('style') : null; return ['map', 'clean', 'tile', 'dark'].includes(s) ? s : DZ ? 'clean' : 'map'; })();   // 질병 화면 지도 모양
 if (DZ) document.documentElement.classList.add('dzs-' + STYLE);
 const TILE = DZ && STYLE === 'tile', DOTK = STYLE === 'clean' ? 1.5 : 1;     // 타일 모드 여부, 점 크기 배율
 let TILES = null;                                                             // 타일 지도: {svg, w, h, pos: f.id → [x, y], dots}
@@ -1194,7 +1194,7 @@ if (DZ) {                                  // 질병 현황 전용: 제목·바�
   document.title = '한우 가축질병 발생 현황 | 구제역·AI·ASF·럼피스킨 위기경보와 최근 발생 지역';
   document.querySelector('header h1').textContent = '한우 가축질병 발생 현황';
   const H = 'https://hanwoo.bst84.win/';
-  document.querySelector('.mapwrap').insertAdjacentHTML('beforebegin', `<p class="dzdesc">지도의 점은 <b>국가가축방역통합시스템(KAHIS)</b>에 올라온 법정가축전염병 발생현황(최근 30일, 진단일 기준)을 시군·읍면동 단위로 옮긴 것입니다. 농장 정보는 싣지 않습니다.</p><div class="dzstyle" role="group" aria-label="지도 모양">지도 모양 ${[['map', '경계 지도'], ['clean', '단순 윤곽'], ['tile', '타일'], ['dark', '야간']].map(([k, t]) => `<a href="?mode=disease&style=${k}" aria-current="${STYLE === k}">${t}</a>`).join('')}</div>`);
+  document.querySelector('.mapwrap').insertAdjacentHTML('beforebegin', `<p class="dzdesc">지도의 점은 <b>국가가축방역통합시스템(KAHIS)</b>에 올라온 법정가축전염병 발생현황(최근 30일, 진단일 기준)을 시군·읍면동 단위로 옮긴 것입니다. 농장 정보는 싣지 않습니다.</p>${/[?&]compare\b/.test(location.search) ? `<div class="dzstyle" role="group" aria-label="지도 모양">지도 모양 ${[['map', '경계 지도'], ['clean', '단순 윤곽'], ['tile', '타일'], ['dark', '야간']].map(([k, t]) => `<a href="?mode=disease&compare=1&style=${k}" aria-current="${STYLE === k}">${t}</a>`).join('')}</div>` : ''}`);
   document.body.insertAdjacentHTML('afterbegin', `<div class="hubbar"><div class="in"><a class="logo" href="${H}index.html">한우 정보 모음</a>
     <nav aria-label="주요 메뉴"><a href="${H}" aria-current="page">질병 현황</a><a href="${H}calc/calf.html">입식가</a><a href="${H}calc/feed.html">사료비</a><a href="${H}calc/profit.html">출하 손익</a><a href="${H}calc/breakeven.html">손익분기</a><a href="${H}calc/extend.html">출하 연장</a><a href="${H}map/hanwoo.html">사육지도</a><a href="${H}map/grade.html">등급지도</a><a href="${H}index.html#guides">해설 글</a></nav></div></div>`);
   document.querySelector('.wrap').insertAdjacentHTML('beforeend', `<footer class="hubfoot"><a href="${H}about.html">소개</a><a href="${H}contact.html">문의</a><a href="${H}privacy.html">개인정보처리방침</a>
