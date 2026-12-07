@@ -182,6 +182,23 @@ h3,h2.lh{margin:0 0 8px;font-size:.95rem}
 .alert .ah .lg{display:inline-flex;align-items:center;gap:5px}
 .alert .ah .lg i{width:8px;height:8px;border-radius:50%;background:#e5473f}
 .rl li:first-child{border-top:0}
+/* ---------- 질병 현황 전용 화면 (hanwoo.bst84.win 첫 화면: Worker가 <html class="dz"> 를 붙이거나 ?mode=disease) ---------- */
+html.dz .hw-bar,html.dz .kpis,html.dz .metricbar,html.dz .side,html.dz .legend,html.dz #note,html.dz #asof{display:none}
+html.dz .grid{grid-template-columns:minmax(0,1fr)}
+html.dz svg#map path.r,html.dz svg#map path.e{fill:var(--nodata) !important}
+/* 한우 정보 모음(hanwoo.bst84.win)과 같은 메뉴줄·바닥글 */
+.hubbar{background:#fff;border-top:6px solid #1E2423;border-bottom:1px solid var(--line)}
+.hubbar .in{max-width:1640px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:6px 20px;flex-wrap:wrap}
+.hubbar .logo{font-weight:800;font-size:1.1rem;color:var(--ink);text-decoration:none}
+.hubbar nav{display:flex;flex-wrap:wrap;gap:2px 4px}
+.hubbar nav a{color:var(--ink);text-decoration:none;font-size:.94rem;padding:6px 10px;border-radius:6px}
+.hubbar nav a:hover{background:rgba(30,36,35,.08)}
+.hubbar nav a[aria-current="page"]{font-weight:800;box-shadow:inset 0 -2px 0 var(--accent)}
+.hubfoot{margin-top:40px;border-top:2px solid var(--line);padding-top:18px;color:var(--muted);font-size:.85rem}
+.hubfoot a{color:var(--muted);margin-right:16px}
+.hubfoot p{max-width:46em}
+@media (max-width:520px){.hubbar nav a{padding:6px 8px}}
+
 .rl li[hidden]{display:none}
 .rl.open{max-height:26rem;overflow-y:auto;padding-right:6px}
 .alert .more{margin-top:6px;background:transparent;border:1px solid var(--line);border-radius:4px;padding:3px 12px;font:inherit;font-size:.84rem;color:#3A403F;cursor:pointer}
@@ -310,6 +327,8 @@ h3,h2.lh{margin:0 0 8px;font-size:.95rem}
 <div id="tip"></div>
 
 <script>
+const DZ = /[?&]mode=disease\b/.test(location.search) || document.documentElement.classList.contains('dz');   // 질병 현황 전용 화면
+if (DZ) document.documentElement.classList.add('dz');
 const DATA = __DATA__;
 const fmt = n => Number(n).toLocaleString('ko-KR');
 const $ = id => document.getElementById(id);
@@ -395,7 +414,8 @@ function syncMetric() {
 
 /* ---------- 말풍선 ---------- */
 const tipEl = $('tip');
-function tip(ev, html) {
+function tip(ev, html, force) {
+  if (DZ && !force) return;                    // 질병 화면: 지역 위에서는 두수 말풍선을 내지 않고, 발생 점에서만 낸다
   tipEl.innerHTML = html; tipEl.style.opacity = 1;
   const x = Math.min(ev.clientX + 14, window.innerWidth - tipEl.offsetWidth - 8);
   tipEl.style.left = x + 'px'; tipEl.style.top = (ev.clientY + 16) + 'px';
@@ -848,8 +868,8 @@ function drawDots() {
       const el = document.createElementNS(NS, 'g');
       el.setAttribute('class', 'odot'); el.style.setProperty('--c', DIS[kd][1]);
       el.innerHTML = `<circle class="ring" cx="${x}" cy="${y}" r="${r}"/><circle class="core" cx="${x}" cy="${y}" r="${r * .7}"/>`;
-      el.addEventListener('mouseenter', ev => tip(ev, html));
-      el.addEventListener('mousemove', ev => tip(ev, html));
+      el.addEventListener('mouseenter', ev => tip(ev, html, true));
+      el.addEventListener('mousemove', ev => tip(ev, html, true));
       el.addEventListener('mouseleave', tipOff);
       el.addEventListener('click', () => area.dispatchEvent(new MouseEvent('click', {bubbles: true})));
       g.appendChild(el);
@@ -1090,6 +1110,16 @@ function render() {
 
 renderAlert();
 applyView();
+
+if (DZ) {                                  // 질병 현황 전용: 제목·바로가기만 바꾸고, 두수 지표 화면은 숨긴다(CSS html.dz)
+  document.title = '한우 가축질병 발생 현황 | 구제역·AI·ASF·럼피스킨 위기경보와 최근 발생 지역';
+  document.querySelector('header h1').textContent = '한우 가축질병 발생 현황';
+  const H = 'https://hanwoo.bst84.win/';
+  document.body.insertAdjacentHTML('afterbegin', `<div class="hubbar"><div class="in"><a class="logo" href="${H}index.html">한우 정보 모음</a>
+    <nav aria-label="주요 메뉴"><a href="${H}" aria-current="page">질병 현황</a><a href="${H}calc/calf.html">입식가</a><a href="${H}calc/feed.html">사료비</a><a href="${H}calc/profit.html">출하 손익</a><a href="${H}calc/breakeven.html">손익분기</a><a href="${H}calc/extend.html">출하 연장</a><a href="${H}map/hanwoo.html">사육지도</a><a href="${H}map/grade.html">등급지도</a><a href="${H}index.html#guides">해설 글</a></nav></div></div>`);
+  document.querySelector('.wrap').insertAdjacentHTML('beforeend', `<footer class="hubfoot"><a href="${H}about.html">소개</a><a href="${H}contact.html">문의</a><a href="${H}privacy.html">개인정보처리방침</a>
+    <p>질병 발생 정보는 농림축산식품부 위기경보 화면과 가축방역통합시스템(KAHIS) 공개 자료를 시군·읍면동 단위로 옮긴 방역 참고용이며, 최신 내용은 원 출처에서 확인하세요.</p></footer>`);
+}
 </script>
 </body>
 </html>
