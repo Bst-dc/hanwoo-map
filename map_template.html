@@ -200,6 +200,36 @@ html.dz.emb .hubbar,html.dz.emb .hubfoot{display:none}      /* 한우 정보 모
 .hubfoot p{max-width:46em}
 @media (max-width:520px){.hubbar nav a{padding:6px 8px}}
 
+/* ---------- 질병 화면 지도 모양 비교: ?mode=disease&style=map|clean|tile|dark ---------- */
+.dzdesc{display:none}
+html.dz .dzdesc{display:block;margin:0 0 8px;font-size:.85rem;color:var(--ink-2);line-height:1.55}
+.dzstyle{display:none}
+html.dz .dzstyle{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:.82rem;color:var(--muted)}
+.dzstyle a{border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--ink);text-decoration:none}
+.dzstyle a:hover{background:rgba(0,0,0,.05)}
+.dzstyle a[aria-current="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+html.dzs-clean svg#map{background:#fff}
+html.dzs-clean svg#map path.r{fill:#eef1ee !important;stroke:none}
+html.dzs-clean svg#map path.prov{stroke:#8f9996;stroke-width:1.2px}
+html.dzs-dark svg#map,html.dzs-dark svg#tilemap{background:#0e1621}
+html.dzs-dark svg#map path.r,html.dzs-dark svg#map path.e{fill:#1d2a3a !important;stroke:#0e1621}
+html.dzs-dark svg#map path.prov{stroke:#5b6f86}
+html.dzs-dark svg#map text{fill:#9fb3c8;stroke:#0e1621}
+html.dzs-dark svg#map .odot .core{stroke:#0e1621}
+svg#tilemap{display:none;width:100%;height:auto;background:var(--sea);border-radius:6px}
+html.dzs-tile svg#tilemap{display:block}
+html.dzs-tile svg#map{position:absolute;left:0;top:0;width:100%;height:auto;visibility:hidden;pointer-events:none}   /* 숨기되 크기 계산은 되게 */
+html.dzs-tile .picker,html.dzs-tile .crumbbar,html.dzs-tile .zoombtn,html.dzs-tile .zoomhint{display:none}
+svg#tilemap rect.t{stroke:#fff;stroke-width:.6px}
+svg#tilemap text{font-size:5.4px;text-anchor:middle;dominant-baseline:central;fill:#2c3a35;pointer-events:none;font-weight:700}
+svg#tilemap .odot circle{vector-effect:non-scaling-stroke}
+svg#tilemap .odot .core{fill:var(--c);stroke:#fff;stroke-width:2px;animation:dotblink 1.3s ease-in-out infinite}
+svg#tilemap .odot .ring{fill:var(--c);transform-box:fill-box;transform-origin:center;animation:dotping 1.3s ease-out infinite}
+@media (prefers-reduced-motion:reduce){svg#tilemap .odot .core,svg#tilemap .odot .ring{animation:none}svg#tilemap .odot .ring{opacity:.25}}
+html.dzs-dark svg#tilemap rect.t{fill:#1d2a3a !important;stroke:#0e1621}
+html.dzs-dark svg#tilemap text{fill:#9fb3c8}
+html.dzs-dark svg#tilemap .odot .core{stroke:#0e1621}
+
 .rl li[hidden]{display:none}
 .rl.open{max-height:26rem;overflow-y:auto;padding-right:6px}
 .alert .more{margin-top:6px;background:transparent;border:1px solid var(--line);border-radius:4px;padding:3px 12px;font:inherit;font-size:.84rem;color:#3A403F;cursor:pointer}
@@ -331,6 +361,10 @@ html.dz.emb .hubbar,html.dz.emb .hubfoot{display:none}      /* 한우 정보 모
 const DZ = /[?&]mode=disease\b/.test(location.search) || document.documentElement.classList.contains('dz');   // 질병 현황 전용 화면
 if (DZ) document.documentElement.classList.add('dz');
 if (DZ && window.top !== window) document.documentElement.classList.add('emb');
+const STYLE = (() => { const s = DZ ? new URLSearchParams(location.search).get('style') : null; return ['clean', 'tile', 'dark'].includes(s) ? s : 'map'; })();   // 질병 화면 지도 모양
+if (DZ) document.documentElement.classList.add('dzs-' + STYLE);
+const TILE = DZ && STYLE === 'tile', DOTK = STYLE === 'clean' ? 1.5 : 1;     // 타일 모드 여부, 점 크기 배율
+let TILES = null;                                                             // 타일 지도: {svg, w, h, pos: f.id → [x, y], dots}
 const DATA = __DATA__;
 const fmt = n => Number(n).toLocaleString('ko-KR');
 const $ = id => document.getElementById(id);
@@ -830,8 +864,49 @@ function innerPoint(el) {                        // 경계 상자 중심이 지�
   return best || [cx, cy];
 }
 let dotFilter = 'all';                           // 지도 점 보기: 'all' 또는 질병 키(fmd·ai·asf·lsd·tb·etc)
+
+function buildTiles() {            // 시군구를 같은 크기 칸에 앉힌다: 실제 위치에 가장 가까운 빈 칸으로(수도권처럼 빽빽한 곳도 한눈에 보이게)
+  const C = 25, S = 20, PAD = 6, key = (a, b) => a + ',' + b, used = new Set();
+  const pts = feats.map(f => { const b = f.el.getBBox(); return {f, x: b.x + b.width / 2, y: b.y + b.height / 2}; });
+  const x0 = Math.min(...pts.map(p => p.x)), y0 = Math.min(...pts.map(p => p.y)), cw = (Math.max(...pts.map(p => p.x)) - x0) / (C - 1);
+  pts.sort((a, b) => a.y - b.y || a.x - b.x).forEach(p => {
+    const ix = (p.x - x0) / cw, iy = (p.y - y0) / cw;
+    let best = null, bd = 1e9;
+    for (let R = 0; R < 14 && !best; R++)
+      for (let dx = -R; dx <= R; dx++) for (let dy = -R; dy <= R; dy++) {
+        const gx = Math.round(ix) + dx, gy = Math.round(iy) + dy;
+        if (used.has(key(gx, gy))) continue;
+        const d = (gx - ix) ** 2 + (gy - iy) ** 2;
+        if (d < bd) { bd = d; best = [gx, gy]; }
+      }
+    used.add(key(best[0], best[1])); p.g = best;
+  });
+  const gx0 = Math.min(...pts.map(p => p.g[0])), gy0 = Math.min(...pts.map(p => p.g[1]));
+  const w = (Math.max(...pts.map(p => p.g[0])) - gx0 + 1) * S + PAD * 2, h = (Math.max(...pts.map(p => p.g[1])) - gy0 + 1) * S + PAD * 2;
+  const shades = ['#dfe6dc', '#eaefe7', '#d3ddcf', '#e4eae0'], sidos = [...new Set(feats.map(f => f.code2))].sort();
+  const ts = document.createElementNS(NS, 'svg');
+  ts.id = 'tilemap'; ts.setAttribute('viewBox', `0 0 ${w} ${h}`); ts.setAttribute('role', 'img'); ts.setAttribute('aria-label', '시군구 타일 지도: 같은 크기 칸에 시군구를 배치하고 최근 발생 지역에 점을 찍었습니다');
+  const tiles = document.createElementNS(NS, 'g'), dots = document.createElementNS(NS, 'g'), pos = new Map();
+  pts.forEach(({f, g}) => {
+    const cx = (g[0] - gx0 + .5) * S + PAD, cy = (g[1] - gy0 + .5) * S + PAD;
+    pos.set(f.id, [cx, cy]);
+    const r = document.createElementNS(NS, 'rect');
+    r.setAttribute('class', 't'); r.setAttribute('x', cx - S / 2 + 1); r.setAttribute('y', cy - S / 2 + 1); r.setAttribute('width', S - 2); r.setAttribute('height', S - 2); r.setAttribute('rx', 2.5);
+    r.setAttribute('fill', shades[sidos.indexOf(f.code2) % shades.length]);
+    r.addEventListener('mouseenter', ev => tip(ev, `<b>${f.sido} ${f.name}</b>`, true));
+    r.addEventListener('mousemove', ev => tip(ev, `<b>${f.sido} ${f.name}</b>`, true));
+    r.addEventListener('mouseleave', tipOff);
+    tiles.appendChild(r);
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', cx); t.setAttribute('y', cy); t.textContent = f.name.length > 2 ? f.name.replace(/[시군구]$/, '') : f.name;
+    tiles.appendChild(t);
+  });
+  ts.appendChild(tiles); ts.appendChild(dots);
+  $('map').after(ts);
+  TILES = {svg: ts, w, h, pos, dots};
+}
 function drawDots() {
-  const g = $('dots'), note = $('dotnote'); g.innerHTML = '';
+  const g = TILES ? TILES.dots : $('dots'), note = $('dotnote'); g.innerHTML = '';
   let targets = [], tail = '';
   if (view.level === 2) {                        // 읍면동 화면: 이 시군에서 최근 발생한 읍면동에 점
     const sp = outbreakSpots().find(s => s.f === view.sg);
@@ -860,9 +935,10 @@ function drawDots() {
   note.innerHTML = (used.length > 1 ? `<button type="button" data-k="all" aria-pressed="${flt === 'all'}">전체</button>` : '')
     + used.map(k => `<button type="button" data-k="${k}" style="--c:${DIS[k][1]}" aria-pressed="${flt === k}"><i></i>${DIS[k][0]}</button>`).join('');
   note.querySelectorAll('button').forEach(b => { b.onclick = () => { dotFilter = b.dataset.k; drawDots(); }; });
-  const k = Math.min(svg.clientWidth / box.w, svg.clientHeight / box.h) || 1, r = 8 / k;
-  targets.forEach(({el: area, label, items}) => {
-    const [x0, y00] = innerPoint(area), kinds = [...new Set(items.map(i => i.k))];
+  const k = TILES ? (TILES.svg.clientWidth / TILES.w || 1) : (Math.min(svg.clientWidth / box.w, svg.clientHeight / box.h) || 1), r = 8 * DOTK / k;
+  targets.forEach(({el: area, label, items, f}) => {
+    if (TILES && !TILES.pos.has(f.id)) return;
+    const [x0, y00] = TILES ? TILES.pos.get(f.id) : innerPoint(area), kinds = [...new Set(items.map(i => i.k))];
     const y0 = view.level === 2 ? y00 - 11 / k : y00;        // 읍면동 화면은 이름 글자 위에 얹어 글자를 가리지 않게
     const html = `<b>${label}</b><br>${items.map(i => `<span style="color:${DIS[i.k][1]}">●</span> ${i.txt}`).join('<br>')}`;
     kinds.forEach((kd, n) => {
@@ -873,7 +949,7 @@ function drawDots() {
       el.addEventListener('mouseenter', ev => tip(ev, html, true));
       el.addEventListener('mousemove', ev => tip(ev, html, true));
       el.addEventListener('mouseleave', tipOff);
-      el.addEventListener('click', () => area.dispatchEvent(new MouseEvent('click', {bubbles: true})));
+      if (!TILES) el.addEventListener('click', () => area.dispatchEvent(new MouseEvent('click', {bubbles: true})));
       g.appendChild(el);
     });
   });
@@ -993,7 +1069,7 @@ function renderAlert() {
       <div class="src">${esc(D.lumpy)} · 출처: ${D.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>`).join(' · ')}</div>
     </div>
     <div>
-      <div class="ah"><h2>최근 발생 지역</h2><small>시군 단위 · 방역 참고용</small><small class="lg"><i></i>발생 30일 이내</small></div>
+      <div class="ah"><h2>최근 발생 지역</h2><small>국가가축방역통합시스템(KAHIS) 자료 기준 · 시군 단위 · 방역 참고용</small><small class="lg"><i></i>발생 30일 이내</small></div>
       <ul class="rl" id="rl">${rec.length ? '' : '<li class="none">최근 30일 안에 신고된 발생이 없습니다.</li>'}${rec.map((r, i) => `<li${i >= RL_N ? ' hidden' : ''}><i class="dot${isFresh(r.d) ? '' : ' off'}" style="--c:${DIS[disKey(r.dis)][1]}" ${isFresh(r.d) ? 'role="img" aria-label="발생 30일 이내"' : 'aria-hidden="true"'}></i><span class="d">${md(r.d)}</span><span class="k ${cls[r.dis] || ''}">${esc(r.dis)}</span><span class="l">${esc(r.loc)} <small>${esc(r.sp)}</small></span></li>`).join('')}</ul>
       ${rec.length > RL_N ? `<button type="button" class="more" id="rlMore" aria-expanded="false" aria-controls="rl">더 보기 (${rec.length - RL_N}건)</button>` : ''}
     </div>`;
@@ -1110,6 +1186,7 @@ function render() {
 }
 
 
+if (TILE) buildTiles();
 renderAlert();
 applyView();
 
@@ -1117,10 +1194,11 @@ if (DZ) {                                  // 질병 현황 전용: 제목·바�
   document.title = '한우 가축질병 발생 현황 | 구제역·AI·ASF·럼피스킨 위기경보와 최근 발생 지역';
   document.querySelector('header h1').textContent = '한우 가축질병 발생 현황';
   const H = 'https://hanwoo.bst84.win/';
+  document.querySelector('.mapwrap').insertAdjacentHTML('beforebegin', `<p class="dzdesc">지도의 점은 <b>국가가축방역통합시스템(KAHIS)</b>에 올라온 법정가축전염병 발생현황(최근 30일, 진단일 기준)을 시군·읍면동 단위로 옮긴 것입니다. 농장 정보는 싣지 않습니다.</p><div class="dzstyle" role="group" aria-label="지도 모양">지도 모양 ${[['map', '경계 지도'], ['clean', '단순 윤곽'], ['tile', '타일'], ['dark', '야간']].map(([k, t]) => `<a href="?mode=disease&style=${k}" aria-current="${STYLE === k}">${t}</a>`).join('')}</div>`);
   document.body.insertAdjacentHTML('afterbegin', `<div class="hubbar"><div class="in"><a class="logo" href="${H}index.html">한우 정보 모음</a>
     <nav aria-label="주요 메뉴"><a href="${H}" aria-current="page">질병 현황</a><a href="${H}calc/calf.html">입식가</a><a href="${H}calc/feed.html">사료비</a><a href="${H}calc/profit.html">출하 손익</a><a href="${H}calc/breakeven.html">손익분기</a><a href="${H}calc/extend.html">출하 연장</a><a href="${H}map/hanwoo.html">사육지도</a><a href="${H}map/grade.html">등급지도</a><a href="${H}index.html#guides">해설 글</a></nav></div></div>`);
   document.querySelector('.wrap').insertAdjacentHTML('beforeend', `<footer class="hubfoot"><a href="${H}about.html">소개</a><a href="${H}contact.html">문의</a><a href="${H}privacy.html">개인정보처리방침</a>
-    <p>질병 발생 정보는 농림축산식품부 위기경보 화면과 가축방역통합시스템(KAHIS) 공개 자료를 시군·읍면동 단위로 옮긴 방역 참고용이며, 최신 내용은 원 출처에서 확인하세요.</p></footer>`);
+    <p>지도와 최근 발생 목록은 국가가축방역통합시스템(KAHIS)에 올라온 법정가축전염병 발생현황을 시군·읍면동 단위로 옮긴 방역 참고용입니다. 위기경보 단계는 농림축산식품부 화면 기준이며, 최신 내용은 원 출처에서 확인하세요.</p></footer>`);
 }
 </script>
 </body>
