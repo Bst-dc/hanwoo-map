@@ -288,6 +288,44 @@ html.dzs-dark svg#tilemap .odot .core{stroke:#0e1621}
 @media (max-width:820px){.hw-portal,.hw-sep{display:none}.hw-nav{gap:12px;font-size:13px}}
 @media (max-width:640px){.hw-app{display:none}.hw-bar-in{padding:0 12px}.hw-nav{gap:8px}h1{font-size:1.3rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ───── 12-07 전체 디자인 개선 (포털 A 통일판 계열, 화면 전용·덧붙임) ─────
+   앱 색 보라(--app) 기준: 머리글은 윗줄 없는 평평한 모양, 요약 칸은 떨어진 옅은 색 면, 카드·지도 상자는 모서리 12px, 단추·선택 상자는 8~10px.
+   질병 전용 화면(html.dz)과 인쇄에는 영향이 없도록 기존 규칙을 덮어쓰기만 한다. */
+:root{--radius:12px;--radius-sm:8px}
+.hw-bar{border-top:0}
+.hw-bar-in{height:52px}
+.hw-mark{width:32px;height:32px;border-radius:10px}
+.hw-nav a{padding:6px 10px;border-radius:10px;border-bottom:0}
+.hw-nav a:hover{background:#EEF0F0}
+.hw-nav a[aria-current="page"]{background:#F0EAFA;color:var(--app-text);font-weight:600}   /* 지금 여기 = 앱 색(보라) 옅은 면 */
+.wrap{padding-top:26px}
+header{margin-bottom:18px}
+h1{font-size:1.9rem;line-height:1.25}
+.asof{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:.8rem}
+/* 요약 칸: 한 상자를 선으로 나누던 모양 → 칸마다 떨어진 옅은 색 면 (파랑·초록·보라) */
+.kpis{background:transparent;border:0;box-shadow:none;border-radius:0;padding:0;gap:12px;margin:0 0 18px}
+.kpi{padding:16px 20px;border-radius:12px;background:#EAF2FC}
+.kpi:nth-child(2){background:#E6F4EC}
+.kpi:nth-child(3){background:#F0EAFA}
+.kpi+.kpi{border-left:0}
+@media (max-width:640px){.kpis{padding:0;gap:6px;margin-bottom:12px}.kpi{padding:9px 10px;border-radius:10px}}
+/* 카드·경보 상자·지도 */
+.card,.alert{border-radius:12px;border-color:#E1E4E4;padding:18px}
+.alert{padding:16px 18px}
+@media (max-width:640px){.card,.alert{padding:12px}}
+svg#map{border-radius:10px}
+.g1{border-radius:10px}
+.zoombtn{border-radius:10px;overflow:hidden}
+/* 선택 단추(지표·구분)와 입력: 알약 묶음 + 둥근 입력칸 */
+.seg{background:#EEF0F0;border:0;border-radius:10px;padding:3px;gap:2px}
+.seg button{border-radius:8px}
+select,button.btn{border-radius:8px;border-color:#D3D8D7}
+.crumbbar .back{border-radius:8px}
+/* 오른쪽 목록 줄: 마우스·선택 = 앱 색 옅은 면 */
+.bar{border-radius:8px}
+.bar:hover,.bar.sel{background:#F0EAFA}
+.dotnote button{border-radius:999px}
 </style>
 </head>
 <body>
