@@ -326,6 +326,29 @@ select,button.btn{border-radius:8px;border-color:#D3D8D7}
 .bar{border-radius:8px}
 .bar:hover,.bar.sel{background:#F0EAFA}
 .dotnote button{border-radius:999px}
+/* ───── 12-08 전체 디자인 'D 안' — 부드러운 면 + 둥근 카드 (안티그래비티 neon 시안 D, 사용자 선택. 출하분석·시험농장·스마트컨설팅과 같은 모양) ─────
+   회색 바탕 #F3F4F6 위 흰 카드(20px·옅은 그림자·선 없음), 요약 칸은 20px 색 면, 선택 묶음은 알약, 입력·단추 11px.
+   화면 전용 — 인쇄는 건드리지 않는다. 질병 전용 화면(html.dz)도 같은 카드 모양을 쓴다. */
+@media screen{
+:root{--radius:20px;--radius-sm:11px}
+body{background:#F3F4F6}
+.hw-bar{background:#fff;border-bottom:1px solid #ECEEF2}
+.hw-nav a{border-radius:999px}
+.card,.alert{border:0;border-radius:20px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 8px 24px rgba(16,24,40,.035);padding:20px 24px}
+.alert{background:#FFF4D6}
+@media (max-width:640px){.card,.alert{padding:14px}}
+.kpi{border-radius:20px;padding:18px 22px}
+.kpi:nth-child(1){background:#EAF2FC}
+.kpi:nth-child(2){background:#E9F6EE}
+.kpi:nth-child(3){background:#F1ECFA}
+svg#map{border-radius:16px}
+.seg{background:#E9ECF0;border-radius:999px;padding:4px}
+.seg button{border-radius:999px}
+select,button.btn,input[type=search],input[type=text]{border-radius:11px;border-color:#DFE3E8;background:#F7F8FA}
+select:focus,input:focus{outline:0;border-color:#6B4BC4;box-shadow:0 0 0 3px rgba(107,75,196,.12);background:#fff}
+.bar{border-radius:12px}
+.bar:hover,.bar.sel{background:#F1ECFA}
+}
 </style>
 </head>
 <body>
