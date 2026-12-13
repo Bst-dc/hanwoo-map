@@ -7,3 +7,6 @@ __pycache__/
 .claude/
 # 글꼴·색 시험용 화면
 hanwoo_map_styles.html
+
+# 임시로 받은 확인용 페이지(공개 저장소라 올리지 않음)
+tmp_dl/
