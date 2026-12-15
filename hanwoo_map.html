@@ -349,6 +349,14 @@ select:focus,input:focus{outline:0;border-color:#6B4BC4;box-shadow:0 0 0 3px rgb
 .bar{border-radius:12px}
 .bar:hover,.bar.sel{background:#F1ECFA}
 }
+@media screen{
+/* 12-15 s1: 앱 이동 줄 모양 통일 (34px 알약·간격 4px·넘치면 가로 밀기). 앱 색 면은 위 규칙 그대로. 화면 전용 */
+.hw-bar{background:#fff;border-bottom:1px solid #E1E6EE}
+.hw-nav{gap:4px;font-size:14px;font-weight:500;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.hw-nav a{display:inline-flex;align-items:center;flex:none;height:34px;padding:0 12px;border-radius:999px;border-bottom:0;color:#4B5563}
+.hw-nav a:not([aria-current="page"]):hover{background:#EEF2F7;color:#1d2433}
+@media (max-width:480px){.hw-nav{font-size:13px}.hw-nav a{padding:0 8px}}
+}
 </style>
 </head>
 <body>
@@ -367,6 +375,8 @@ select:focus,input:focus{outline:0;border-color:#6B4BC4;box-shadow:0 0 0 3px rgb
       <a href="https://analysis.bst84.win/" target="_blank" rel="noopener noreferrer" title="이용도축 출하성적 이상농가 분석">출하분석</a>
       <a href="https://portal.bst84.win/market/" target="_blank" rel="noopener noreferrer">시세전망</a>
       <a aria-current="page" href="#" title="한우 사육 및 질병 발생 현황">사육·질병 현황</a>
+      <a href="https://kpn.bst84.win/" target="_blank" rel="noopener noreferrer" title="이력번호 수정이력·KPN 조회">개량KPN</a>
+      <a href="https://chatbot.bst84.win/" target="_blank" rel="noopener noreferrer" title="사양관리·질병 문서 질의응답">한우챗봇</a>
     </nav>
   </div>
 </div>
