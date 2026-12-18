@@ -294,11 +294,12 @@ html.dzs-dark svg#tilemap .odot .core{stroke:#0e1621}
    앱 색 보라(--app) 기준: 머리글은 윗줄 없는 평평한 모양, 요약 칸은 떨어진 옅은 색 면, 카드·지도 상자는 모서리 12px, 단추·선택 상자는 8~10px.
    질병 전용 화면(html.dz)과 인쇄에는 영향이 없도록 기존 규칙을 덮어쓰기만 한다. */
 :root{--radius:12px;--radius-sm:8px}
-.hw-bar{border-top:0}
+.hw-bar{border-top:0;border-bottom:1px solid #E1E6EE}
 .hw-bar-in{height:52px}
 .hw-mark{width:32px;height:32px;border-radius:10px}
-.hw-nav a{padding:6px 10px;border-radius:10px;border-bottom:0}
-.hw-nav a:hover{background:#EEF0F0}
+.hw-nav{gap:4px}
+.hw-nav a{display:inline-flex;align-items:center;flex:none;height:34px;padding:0 12px;border-radius:999px;border-bottom:0;color:#4B5563}
+.hw-nav a:not([aria-current="page"]):hover{background:#EEF2F7;color:#1d2433}
 .hw-nav a[aria-current="page"]{background:#F0EAFA;color:var(--app-text);font-weight:600}   /* 지금 여기 = 앱 색(보라) 옅은 면 */
 .wrap{padding-top:26px}
 header{margin-bottom:18px}
@@ -357,6 +358,96 @@ select:focus,input:focus{outline:0;border-color:#6B4BC4;box-shadow:0 0 0 3px rgb
 .hw-nav a{display:inline-flex;align-items:center;flex:none;height:34px;padding:0 12px;border-radius:999px;border-bottom:0;color:#4B5563}
 .hw-nav a:not([aria-current="page"]):hover{background:#EEF2F7;color:#1d2433}
 @media (max-width:480px){.hw-nav{font-size:13px}.hw-nav a{padding:0 8px}}
+
+/* ───── 12-18 디자인 고도화 (공통 테마 D안 유지: 질병 카드·필터·배지·지도·모바일 정돈) ───── */
+.asof{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #E5E7EB;padding:4px 12px;color:#4B5563}
+.asof::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
+.kpi{transition:transform .15s ease}
+.kpi span{font-weight:500;color:#4B5563}
+.kpi b{letter-spacing:-.02em}
+
+/* 질병 현황 카드(.alert): 웜 옐로 바탕 위 선명한 흰 서브카드 구조 */
+.alert{background:linear-gradient(180deg,#FFF8E6 0%,#FFF2CF 100%);border:1px solid rgba(180,130,30,.16);gap:18px}
+.alert .ah{margin-bottom:10px;align-items:center}
+.alert .ah h2{font-size:1.18rem;color:#1E2423}
+.alert .ah small{color:#5A5344;font-size:.8rem}
+.g1{background:#FFFFFF;border:1px solid rgba(160,120,40,.14);border-radius:14px;padding:12px 12px 13px;box-shadow:0 1px 3px rgba(16,24,40,.04);transition:transform .15s ease,box-shadow .15s ease}
+.g1:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(16,24,40,.06)}
+.g1 .dt{font-size:.84rem;color:#1F2937}
+.g1 .st{font-size:.77rem;color:#525866}
+.g1 .bs{font-size:.72rem;padding:2px 9px}
+.alert .src{margin-top:10px;padding-top:8px;border-top:1px dashed rgba(160,120,40,.22);font-size:.78rem;color:#5A5344}
+
+/* 최근 발생 패널(우측): 반투명 흰 카드 + 질병별 필터 칩 + 출처별 색상 배지 */
+.alert .recbox{background:rgba(255,255,255,.82);border:1px solid rgba(160,120,40,.14);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column}
+.rlf{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0 0 8px}
+.rlf button{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:.74rem;font-weight:600;color:#4B5563;background:#F3F4F6;border:1px solid transparent;border-radius:999px;padding:3px 9px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.rlf button i{width:7px;height:7px;border-radius:50%;background:var(--c,#666);flex:none}
+.rlf button:hover{background:#E5E7EB;color:#111827}
+.rlf button[aria-pressed="true"]{background:#FFFFFF;color:#111827;border-color:var(--c,#1E2423);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.rlf button em{font-style:normal;font-size:.7rem;opacity:.7;font-variant-numeric:tabular-nums}
+.rl li{padding:6px 4px;border-radius:8px;border-top:1px solid #EEF0F2;transition:background .12s}
+.rl li:hover{background:#F8FAFC}
+.rl .d{font-size:.8rem;color:#525866}
+.rl .k{font-size:.83rem}
+.rl .l{font-size:.84rem;color:#1F2937}
+.rl .l small{color:#6B7280;font-size:.78rem}
+.rl .tag{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:.68rem;font-weight:700;vertical-align:1px;letter-spacing:-.01em}
+.rl .tag.mafra{background:#FDECEC;color:#B42318}
+.rl .tag.sms{background:#F3E8FF;color:#6B21A8}
+.rl .tag.wadis{background:#E6F4EC;color:#1E5631}
+.alert .more{margin-top:8px;width:100%;background:#FFFFFF;border:1px solid #E2E5E9;border-radius:10px;padding:6px 12px;font-size:.82rem;font-weight:600;color:#374151;transition:background .15s,border-color .15s}
+.alert .more:hover{background:#F3F4F6;border-color:#CBD5E1}
+
+/* 지도 영역: 세그먼트·컨트롤·범례·툴팁 고도화 */
+.metricbar{scrollbar-width:none}
+.metricbar::-webkit-scrollbar{display:none}
+.seg{white-space:nowrap}
+.seg button{transition:background .15s,color .15s,box-shadow .15s}
+.seg button:not([aria-pressed="true"]):not(:disabled):hover{background:rgba(255,255,255,.65);color:#111827}
+.seg button[aria-pressed="true"]{box-shadow:0 1px 3px rgba(37,111,204,.28)}
+.picker{gap:8px 12px;margin-bottom:10px}
+.picker label{font-weight:500;color:#4B5563}
+.crumbbar{padding:2px 0;margin-bottom:10px}
+.crumbbar .back{background:#F7F8FA;border-color:#DFE3E8;font-size:.84rem;font-weight:500;transition:background .15s}
+.crumbbar .back:hover{background:#EBEEF2}
+.zoombtn{background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:1px solid rgba(16,24,40,.1);box-shadow:0 4px 12px rgba(16,24,40,.1)}
+.zoombtn button{transition:background .12s}
+.zoombtn button:hover{background:#EEF2F7}
+.zoomhint{background:rgba(255,255,255,.88);backdrop-filter:blur(4px);border:1px solid rgba(16,24,40,.08);padding:2px 8px;border-radius:999px;font-size:.72rem}
+.legend .ramp{gap:3px}
+.legend .ramp i{height:11px;border-radius:3px}
+.legend .ramp div:first-child i{border-radius:999px 3px 3px 999px}
+.legend .ramp div:last-child i{border-radius:3px 999px 999px 3px}
+.dotnote{margin-top:10px;padding-top:10px;border-top:1px solid #EEF0F2;gap:6px 8px}
+.dotnote button{background:#F7F8FA;border-color:#E2E5E9;padding:3px 11px;font-size:.78rem;font-weight:500;transition:background .15s,border-color .15s}
+.dotnote button:hover{background:#ECEFF3}
+.dotnote button[aria-pressed="true"]{background:#FFFFFF;border-color:var(--c,#1E2423);box-shadow:0 1px 3px rgba(16,24,40,.08)}
+#tip{max-width:300px;white-space:normal;background:rgba(22,26,25,.94);backdrop-filter:blur(8px);padding:8px 12px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:.8rem;line-height:1.45}
+
+/* 하단 안내 카드(.note)도 12-08 D안 카드 스타일로 통일 */
+.note{gap:16px;margin-top:20px}
+.note .nt{border:0;border-radius:16px;padding:16px 20px;box-shadow:0 1px 2px rgba(16,24,40,.03),0 6px 18px rgba(16,24,40,.035)}
+.note .nt.warnbox{background:#FFF8E6;border:1px solid rgba(180,130,30,.2)}
+.note h2{font-size:.95rem;margin-bottom:8px;color:#1E2423}
+
+/* 모바일 반응형 최적화 */
+@media (max-width:640px){
+  .wrap{padding:16px 12px 32px}
+  h1{font-size:1.4rem}
+  .asof{font-size:.74rem;padding:3px 10px}
+  .alert{gap:12px}
+  .alert .recbox{padding:10px 11px}
+  .rlf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .rlf::-webkit-scrollbar{display:none}
+  .rlf button{flex:none}
+  .rl li{grid-template-columns:8px 2.8em auto minmax(0,1fr);gap:5px;font-size:.8rem}
+  .picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .picker label{flex-direction:column;align-items:stretch;gap:3px;font-size:.74rem}
+  .picker select{max-width:none;width:100%;font-size:.8rem;padding:5px 6px}
+  .dotnote button{padding:3px 9px;font-size:.74rem}
+  .note .nt{padding:14px 16px}
+}
 }
 </style>
 </head>
@@ -365,7 +456,7 @@ select:focus,input:focus{outline:0;border-color:#6B4BC4;box-shadow:0 0 0 3px rgb
 <div class="hw-bar" role="banner">
   <div class="hw-bar-in">
     <div class="hw-brand">
-      <span class="hw-mark" aria-hidden="true">현</span>
+      <span class="hw-art" aria-hidden="true" style="width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;background:linear-gradient(180deg,#fff -30%,#F0D6F8);color:#5B3AA8;box-shadow:inset 0 0 0 1px rgba(16,24,40,.06)"><svg viewBox="0 0 64 64" width="26" height="26" focusable="false"><path d="M6 16 L22 10 L42 16 L58 10 V48 L42 54 L22 48 L6 54 Z" fill="#fff" stroke="currentColor" stroke-width="4.1" stroke-linejoin="round"/><path d="M22 10 V48 M42 16 V54" stroke="currentColor" stroke-width="3.4" opacity=".7"/><path d="M32 40 C24 31 24 27 24 25 a8 8 0 0 1 16 0 c0 2 0 6 -8 15 Z" fill="currentColor"/><circle cx="32" cy="25" r="3.4" fill="#fff"/></svg></span>
       <a class="hw-portal" href="https://portal.bst84.win/" target="_blank" rel="noopener noreferrer">한우 업무 포털</a>
       <span class="hw-sep" aria-hidden="true">/</span>
       <span class="hw-app">한우 사육 및 질병 발생 현황</span>
@@ -1006,7 +1097,7 @@ function drawDots() {
   }
   note.innerHTML = (used.length > 1 ? `<button type="button" data-k="all" aria-pressed="${flt === 'all'}">전체</button>` : '')
     + used.map(k => `<button type="button" data-k="${k}" style="--c:${DIS[k][1]}" aria-pressed="${flt === k}"><i></i>${DIS[k][0]}</button>`).join('');
-  note.querySelectorAll('button').forEach(b => { b.onclick = () => { dotFilter = b.dataset.k; drawDots(); }; });
+  note.querySelectorAll('button').forEach(b => { b.onclick = () => { dotFilter = b.dataset.k; drawDots(); if (typeof syncRecFilter === 'function') syncRecFilter(); }; });
   const k = TILES ? (TILES.svg.clientWidth / TILES.w || 1) : (Math.min(svg.clientWidth / box.w, svg.clientHeight / box.h) || 1), r = 8 * DOTK / k;
   targets.forEach(({el: area, label, items, f}) => {
     if (TILES && !TILES.pos.has(f.id)) return;
@@ -1127,32 +1218,62 @@ function gaugeSvg(level, name) {
 }
 const FRESH_DAYS = 30;       // 발생 후 이 기간(일) 동안만 깜빡이는 표시
 const isFresh = (d, now = Date.now()) => { const age = (now - new Date(d + 'T00:00:00+09:00')) / 864e5; return age >= 0 && age <= FRESH_DAYS; };
+let recOpen = false;
+function syncRecFilter() {
+  const D = DATA.disease, ul = $('rl'), fb = $('rlf'), mb = $('rlMore');
+  if (!D || !ul) return;
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const md = s => `${+s.slice(5, 7)}/${+s.slice(8, 10)}`;
+  const cls = {'구제역': 'fmd', '럼피스킨': 'lsd', '결핵병': 'tb'}, RL_N = 6;
+  const tagCls = s => s === 'WADIS' ? 'wadis' : s === '재난문자' ? 'sms' : 'mafra';
+  const all = D.recent.filter(r => isFresh(r.d));
+  const counts = {};
+  all.forEach(r => { const k = disKey(r.dis); counts[k] = (counts[k] || 0) + 1; });
+  const keys = Object.keys(DIS).filter(k => counts[k]);
+  const flt = keys.includes(dotFilter) ? dotFilter : 'all';
+  if (fb) {
+    fb.innerHTML = keys.length > 1
+      ? `<button type="button" data-k="all" aria-pressed="${flt === 'all'}">전체 <em>${all.length}</em></button>`
+        + keys.map(k => `<button type="button" data-k="${k}" style="--c:${DIS[k][1]}" aria-pressed="${flt === k}"><i></i>${DIS[k][0]} <em>${counts[k]}</em></button>`).join('')
+      : '';
+    fb.querySelectorAll('button').forEach(b => {
+      b.onclick = () => { dotFilter = b.dataset.k; recOpen = false; syncRecFilter(); drawDots(); };
+    });
+  }
+  const rec = flt === 'all' ? all : all.filter(r => disKey(r.dis) === flt);
+  ul.classList.toggle('open', recOpen);
+  ul.innerHTML = rec.length
+    ? rec.map((r, i) => `<li${!recOpen && i >= RL_N ? ' hidden' : ''}><i class="dot${isFresh(r.d) ? '' : ' off'}" style="--c:${DIS[disKey(r.dis)][1]}" ${isFresh(r.d) ? 'role="img" aria-label="발생 30일 이내"' : 'aria-hidden="true"'}></i><span class="d">${md(r.d)}</span><span class="k ${cls[r.dis] || ''}">${esc(r.dis)}</span><span class="l">${esc(r.loc)} <small>${esc(r.sp)}</small>${r.src ? `<span class="tag ${tagCls(r.src)}">${esc(r.src)}</span>` : ''}</span></li>`).join('')
+    : '<li class="none">최근 30일 안에 신고된 발생이 없습니다.</li>';
+  if (mb) {
+    mb.hidden = rec.length <= RL_N;
+    mb.setAttribute('aria-expanded', recOpen);
+    mb.textContent = recOpen ? '접기' : `더 보기 (${rec.length - RL_N}건)`;
+  }
+}
 function renderAlert() {
   const D = DATA.disease, el = $('alert');
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   if (!D) return;
   const age = Math.floor((Date.now() - new Date(D.asof + 'T00:00:00')) / 864e5);
-  const md = s => `${+s.slice(5, 7)}/${+s.slice(8, 10)}`;
-  const cls = {'구제역': 'fmd', '럼피스킨': 'lsd', '결핵병': 'tb'}, RL_N = 6, rec = D.recent.filter(r => isFresh(r.d));   // 30일 지난 건은 카드에서 뺀다
   el.innerHTML = `<div>
       <div class="ah"><h2>가축질병 위기경보 단계</h2><small>기준 ${D.asof.replace(/-/g, '.')}${D.asofTime ? ' ' + D.asofTime : ''}</small>${age >= 3 ? `<small class="stale">⚠ ${age}일 전 자료</small>` : ''}</div>
       <div class="gs">${D.gauges.map(g => `<div class="g1"><div class="gh"><b>${esc(g.name)}</b><span class="pill l${g.level}">${LVNAME[g.level]}</span></div>${gaugeSvg(g.level, g.name)}
         <div class="dt">${esc(g.detail)}</div><div class="st">${esc(g.stat)}</div><span class="bs ${g.basis}">${esc(g.basisText)}</span></div>`).join('')}</div>
       <div class="src">${esc(D.lumpy)} · 출처: ${D.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>`).join(' · ')}</div>
     </div>
-    <div>
-      <div class="ah"><h2>최근 발생 지역</h2><small>KAHIS · 농식품부 속보 · 재난문자 · WADIS(야생) 기준 · 시군 단위 · 방역 참고용</small><small class="lg"><i></i>발생 30일 이내</small></div>
-      <ul class="rl" id="rl">${rec.length ? '' : '<li class="none">최근 30일 안에 신고된 발생이 없습니다.</li>'}${rec.map((r, i) => `<li${i >= RL_N ? ' hidden' : ''}><i class="dot${isFresh(r.d) ? '' : ' off'}" style="--c:${DIS[disKey(r.dis)][1]}" ${isFresh(r.d) ? 'role="img" aria-label="발생 30일 이내"' : 'aria-hidden="true"'}></i><span class="d">${md(r.d)}</span><span class="k ${cls[r.dis] || ''}">${esc(r.dis)}</span><span class="l">${esc(r.loc)} <small>${esc(r.sp)}</small>${r.src ? `<span class="tag">${esc(r.src)}</span>` : ''}</span></li>`).join('')}</ul>
-      ${rec.length > RL_N ? `<button type="button" class="more" id="rlMore" aria-expanded="false" aria-controls="rl">더 보기 (${rec.length - RL_N}건)</button>` : ''}
+    <div class="recbox">
+      <div class="ah"><h2>최근 발생 지역</h2><small>KAHIS · 농식품부 속보 · 재난문자 · WADIS(야생)</small><small class="lg"><i></i>30일 이내</small></div>
+      <div class="rlf" id="rlf" role="group" aria-label="질병별 필터"></div>
+      <ul class="rl" id="rl"></ul>
+      <button type="button" class="more" id="rlMore" aria-expanded="false" aria-controls="rl" hidden></button>
     </div>`;
   el.hidden = false;
+  syncRecFilter();
   const mb = $('rlMore');   // 최근 발생이 많으면 접어 두었다가 펼친다
   if (mb) mb.onclick = () => {
-    const open = mb.getAttribute('aria-expanded') !== 'true';
-    mb.setAttribute('aria-expanded', open);
-    mb.textContent = open ? '접기' : `더 보기 (${rec.length - RL_N}건)`;
-    $('rl').classList.toggle('open', open);
-    [...$('rl').children].forEach((li, i) => { li.hidden = !open && i >= RL_N; });
+    recOpen = !recOpen;
+    syncRecFilter();
   };
 }
 
