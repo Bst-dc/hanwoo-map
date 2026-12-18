@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbit&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<script>if(/[?&]mode=disease\b/.test(location.search))document.documentElement.classList.add('dz')</script>
 <style>
 /* 한우 업무 시스템 공통 기준(hanwoo-portal/theme/hanwoo-theme.css, 2026-11-17 맞춤): 중립 회색 바탕 · 흰 상자 · 상자 6px/단추 4px · 그림자 없음
    본문·표·숫자 = Pretendard, 제목·앱 이름 = Orbit 400(굵게 하지 않음). 초록은 지도 색 단계(--r0~r6)와 자료에만 쓴다. */
@@ -449,6 +450,66 @@ select:focus,input:focus{outline:0;border-color:#6B4BC4;box-shadow:0 0 0 3px rgb
   .note .nt{padding:14px 16px}
 }
 }
+
+/* ───── 12-18 두 화면: 사육 현황 / 질병 발생 (안티그래비티 시안 3, 사용자 선택) ─────
+   위쪽 큰 갈래 두 개로 나누고 한 번에 한 가지만 보여 준다. 질병 쪽은 지도의 사육 두수 색을 빼고 발생 점만, 오른쪽은 경보 단계 + 최근 발생.
+   질병 전용 화면(html.dz, hanwoo.bst84.win)은 건드리지 않는다. 화면 전용 — 인쇄는 그대로. */
+.modes,.modehint{display:none}
+@media screen{
+html:not(.dz) header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html:not(.dz) header{display:block;margin-bottom:12px}
+html:not(.dz) .modes{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+.modes button{font:inherit;color:inherit;border:0;background:none;text-align:left;cursor:pointer;padding:14px 4px 12px;border-bottom:4px solid transparent;display:grid;gap:2px;min-width:0}
+.modes button b{font-family:var(--fb);font-size:1.3rem;font-weight:700;letter-spacing:-.02em;color:#8A9291}
+.modes button span{font-size:.84rem;color:#8A9291;overflow-wrap:anywhere}
+.modes button[aria-selected="true"] b{color:var(--ink)}
+.modes button[aria-selected="true"] span{color:var(--muted)}
+html.m-herd .modes [data-m="herd"]{border-bottom-color:#2a7640}
+html.m-dis .modes [data-m="dis"]{border-bottom-color:#C8372D}
+html:not(.dz) .asof{margin-top:10px}
+html:not(.dz) .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:none}
+html:not(.dz) .alert h2,html:not(.dz) .detail h2,html:not(.dz) .card h2,html:not(.dz) h3,html:not(.dz) h2.lh{font-family:var(--fb);font-weight:700}
+html.m-herd:not(.dz) #alert{display:none}
+.lad{margin:6px 0 2px;width:100%}
+.lad .bars3{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.lad .bars3 i{height:6px;border-radius:3px;background:#E3E6E6}
+.lad[data-l="1"] .bars3 i:nth-child(1){background:#2fb0ee}
+.lad[data-l="2"] .bars3 i:nth-child(-n+2){background:#f2b807}
+.lad[data-l="3"] .bars3 i{background:#dc3a33}
+.lad .lbl{display:grid;grid-template-columns:repeat(3,1fr);font-size:.7rem;color:#8A9291;margin-top:3px}
+.lad .lbl span.on{color:var(--ink);font-weight:700}
+/* 질병 발생 화면 */
+html.m-dis:not(.dz) .kpis,html.m-dis:not(.dz) .metricbar,html.m-dis:not(.dz) .legend,html.m-dis:not(.dz) .side,html.m-dis:not(.dz) #asof{display:none}
+html.m-dis:not(.dz) svg#map path.r,html.m-dis:not(.dz) svg#map path.e{fill:#E4E7E6 !important}
+html.m-dis:not(.dz) svg#map{background:#F4F5F4}
+html.m-dis:not(.dz) .modehint{display:block;font-size:.8rem;color:var(--muted);margin:8px 0 0;order:1}
+html.m-dis:not(.dz) .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:32px;align-items:start}
+html.m-dis:not(.dz) .wrap > header{grid-column:1/-1;grid-row:1}
+html.m-dis:not(.dz) .wrap > .note{grid-column:1/-1}
+html.m-dis:not(.dz) .grid{display:contents}
+html.m-dis:not(.dz) .grid > .card{grid-column:1;grid-row:2;min-width:0;display:flex;flex-direction:column}
+html.m-dis:not(.dz) .dotnote{order:-3;margin:0 0 10px}
+html.m-dis:not(.dz) .picker{order:-2}
+html.m-dis:not(.dz) .crumbbar{order:-1}
+html.m-dis:not(.dz) #alert{grid-column:2;grid-row:2;min-width:0;display:block;background:transparent;border:0;box-shadow:none;border-radius:0;padding:4px 0 0;margin:0}
+html.m-dis:not(.dz) #alert > div + div{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+html.m-dis:not(.dz) .alert .recbox{background:transparent;border:0;padding:0}
+html.m-dis:not(.dz) .gs{grid-template-columns:1fr;gap:0}
+html.m-dis:not(.dz) .g1{background:transparent;border-radius:0;padding:11px 0;text-align:left;justify-items:stretch;border-top:1px dashed var(--line)}
+html.m-dis:not(.dz) .g1:first-child{border-top:0;padding-top:2px}
+html.m-dis:not(.dz) .g1 .gh{flex-direction:row;gap:8px}
+html.m-dis:not(.dz) .g1 .gh b{font-size:1.02rem}
+html.m-dis:not(.dz) .g1 .pill{font-size:.84rem;padding:1px 10px}
+html.m-dis:not(.dz) .g1 .dt{font-size:.86rem}
+html.m-dis:not(.dz) .g1 .st{display:block;font-size:.8rem}
+html.m-dis:not(.dz) .g1 .bs{font-size:.76rem;padding:1px 9px;justify-self:start}
+@media (max-width:980px){
+html.m-dis:not(.dz) .wrap{display:block}
+html.m-dis:not(.dz) .grid{display:grid;grid-template-columns:1fr}
+html.m-dis:not(.dz) #alert{margin-bottom:14px}
+.modes button b{font-size:1.1rem}
+}
+}
 </style>
 </head>
 <body>
@@ -474,7 +535,12 @@ select:focus,input:focus{outline:0;border-color:#6B4BC4;box-shadow:0 0 0 3px rgb
 </div>
 <div class="wrap">
   <header>
-    <div><h1>한우 사육 및 질병 발생 현황</h1><div class="asof" id="asof"></div></div>
+    <h1>한우 사육 및 질병 발생 현황</h1>
+    <div class="modes" role="tablist" aria-label="보려는 내용">
+      <button type="button" role="tab" data-m="herd" aria-selected="true"><b>사육 현황</b><span id="hdesc"></span></button>
+      <button type="button" role="tab" data-m="dis" aria-selected="false"><b>질병 발생</b><span id="ddesc"></span></button>
+    </div>
+    <div class="asof" id="asof"></div>
   </header>
   <div class="kpis" id="kpis"></div>
   <section class="alert" id="alert" aria-label="가축질병 위기경보" hidden></section>
@@ -505,6 +571,7 @@ select:focus,input:focus{outline:0;border-color:#6B4BC4;box-shadow:0 0 0 3px rgb
       </div>
       <div class="legend" id="legend"></div>
       <div class="dotnote" id="dotnote" hidden></div>
+      <p class="modehint">점에 마우스를 올리면 발생 내역이 보입니다. 지도를 눌러 시도·시군구로 확대하면 읍면동 점도 볼 수 있습니다. 사육 두수 색은 ‘사육 현황’ 화면에서 봅니다.</p>
     </div>
 
     <div class="side">
@@ -614,7 +681,7 @@ function syncMetric() {
 /* ---------- 말풍선 ---------- */
 const tipEl = $('tip');
 function tip(ev, html, force) {
-  if (DZ && !force) return;                    // 질병 화면: 지역 위에서는 두수 말풍선을 내지 않고, 발생 점에서만 낸다
+  if ((DZ || document.documentElement.classList.contains('m-dis')) && !force) return;                    // 질병 화면: 지역 위에서는 두수 말풍선을 내지 않고, 발생 점에서만 낸다
   tipEl.innerHTML = html; tipEl.style.opacity = 1;
   const x = Math.min(ev.clientX + 14, window.innerWidth - tipEl.offsetWidth - 8);
   tipEl.style.left = x + 'px'; tipEl.style.top = (ev.clientY + 16) + 'px';
@@ -1216,6 +1283,7 @@ function gaugeSvg(level, name) {
   const [nx, ny] = pt([-60, 0, 60][level - 1], 36);
   return `<svg viewBox="0 -2 120 68" role="img" aria-label="${name} 위기경보 ${LVNAME[level]}">${arc(-88, -31, '#2fb0ee', level === 1)}${arc(-29, 29, '#f2b807', level === 2)}${arc(31, 88, '#dc3a33', level === 3)}${lbl(-60, '관심', '#0a6aa1', level === 1)}${lbl(0, '주의', '#7a5a00', level === 2)}${lbl(60, '심각', '#a3201a', level === 3)}<line x1="${cx}" y1="${cy}" x2="${f1(nx)}" y2="${f1(ny)}" stroke="#2b3a42" stroke-width="3.4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="#fff" stroke="#2b3a42" stroke-width="2.4"/></svg>`;
 }
+const ladderHtml = level => `<div class="lad" data-l="${level}" role="img" aria-label="위기경보 ${LVNAME[level]} 단계"><div class="bars3"><i></i><i></i><i></i></div><div class="lbl">${[1, 2, 3].map(n => `<span${n === level ? ' class="on"' : ''}>${LVNAME[n]}</span>`).join('')}</div></div>`;
 const FRESH_DAYS = 30;       // 발생 후 이 기간(일) 동안만 깜빡이는 표시
 const isFresh = (d, now = Date.now()) => { const age = (now - new Date(d + 'T00:00:00+09:00')) / 864e5; return age >= 0 && age <= FRESH_DAYS; };
 let recOpen = false;
@@ -1258,7 +1326,7 @@ function renderAlert() {
   const age = Math.floor((Date.now() - new Date(D.asof + 'T00:00:00')) / 864e5);
   el.innerHTML = `<div>
       <div class="ah"><h2>가축질병 위기경보 단계</h2><small>기준 ${D.asof.replace(/-/g, '.')}${D.asofTime ? ' ' + D.asofTime : ''}</small>${age >= 3 ? `<small class="stale">⚠ ${age}일 전 자료</small>` : ''}</div>
-      <div class="gs">${D.gauges.map(g => `<div class="g1"><div class="gh"><b>${esc(g.name)}</b><span class="pill l${g.level}">${LVNAME[g.level]}</span></div>${gaugeSvg(g.level, g.name)}
+      <div class="gs">${D.gauges.map(g => `<div class="g1"><div class="gh"><b>${esc(g.name)}</b><span class="pill l${g.level}">${LVNAME[g.level]}</span></div>${DZ ? gaugeSvg(g.level, g.name) : ladderHtml(g.level)}
         <div class="dt">${esc(g.detail)}</div><div class="st">${esc(g.stat)}</div><span class="bs ${g.basis}">${esc(g.basisText)}</span></div>`).join('')}</div>
       <div class="src">${esc(D.lumpy)} · 출처: ${D.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>`).join(' · ')}</div>
     </div>
@@ -1269,6 +1337,8 @@ function renderAlert() {
       <button type="button" class="more" id="rlMore" aria-expanded="false" aria-controls="rl" hidden></button>
     </div>`;
   el.hidden = false;
+  const topL = Math.max(...D.gauges.map(g => g.level)), topN = D.gauges.filter(g => g.level === topL).map(g => g.name);
+  $('ddesc').textContent = `최근 30일 ${D.recent.filter(r => isFresh(r.d)).length}건 · ${topN.join('·')} ${LVNAME[topL]} 단계`;
   syncRecFilter();
   const mb = $('rlMore');   // 최근 발생이 많으면 접어 두었다가 펼친다
   if (mb) mb.onclick = () => {
@@ -1282,6 +1352,7 @@ function render() {
   syncMetric();
   emdList.forEach(calcE);
   $('asof').textContent = `한우 ${qLabel(LASTQ)}(${qDate(LASTQ)}) 기준 · KOSIS 가축동향조사 · 받은 날 ${DATA.meta.fetched}`;
+  { const F = feats.reduce((a, f) => a + (f.hfs || 0), 0), H = feats.reduce((a, f) => a + (f.hs || 0), 0); $('hdesc').textContent = `전국 ${fmt(H)}두 · ${fmt(F)}호 · ${qLabel(LASTQ)}`; }
   const natVals = feats.filter(f => !thin(f)).map(val);
   const natBr = breaks(natVals);
   let panelVals;
@@ -1382,6 +1453,21 @@ function render() {
 if (TILE) buildTiles();
 renderAlert();
 applyView();
+
+/* ---------- 두 화면: 사육 현황 / 질병 발생 (12-18). 주소 끝에 #disease 를 붙이면 질병 화면으로 열린다 ---------- */
+function setMode(m, user) {
+  const R = document.documentElement.classList;
+  R.toggle('m-herd', m === 'herd'); R.toggle('m-dis', m === 'dis');
+  document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.m === m)));
+  if (user) history.replaceState(null, '', m === 'dis' ? '#disease' : location.pathname + location.search);
+  tipOff();
+  requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));       // 칸 너비가 바뀌므로 점·글자 위치를 다시 잡는다
+}
+if (!DZ) {
+  document.querySelectorAll('.modes button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m, true)));
+  window.addEventListener('hashchange', () => setMode(location.hash === '#disease' ? 'dis' : 'herd'));
+  setMode(location.hash === '#disease' ? 'dis' : 'herd');
+}
 
 if (DZ) {                                  // 질병 현황 전용: 제목·바로가기만 바꾸고, 두수 지표 화면은 숨긴다(CSS html.dz)
   document.title = '한우 가축질병 발생 현황 | 구제역·AI·ASF·럼피스킨 위기경보와 최근 발생 지역';
