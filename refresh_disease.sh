@@ -22,6 +22,7 @@ cp disease_status.json /tmp/disease_status.bak
 # 최근 발생(recent)은 KAHIS 전 쪽을 스크립트가 직접 받아 묶는다(claude는 첫 쪽만 읽어 누락했음)
 # 수집이 실패하면 갱신 시각만 최신으로 올라가는 일이 없게 이번 회차 전체를 건너뛴다(3일 넘으면 화면에 경고)
 python3 fetch_kahis.py >>"$LOG" 2>&1 || { log "KAHIS 수집 실패 — 이번 회차 건너뜀"; restore; exit 1; }
+python3 fetch_extra_disease.py >>"$LOG" 2>&1 || log "보강 수집(농식품부 RSS·WADIS) 일부 실패 — KAHIS 기준으로 계속"
 
 timeout 1200 claude -p "$(cat disease_refresh_prompt.md)" \
   --permission-mode acceptEdits \

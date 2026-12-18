@@ -240,6 +240,7 @@ html.dzs-dark svg#tilemap .odot .core{stroke:#0e1621}
 .rl .k.fmd,.rl .k.lsd,.rl .k.tb{color:#a02d1f}
 .rl .l{min-width:0}
 .rl .l small{color:#3A403F}
+.rl .tag{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:4px;font-size:.7rem;font-weight:600;background:#eef3ee;color:#2c5234;vertical-align:1px}
 .alert .src{font-size:.8rem;line-height:1.5;color:#3A403F;margin-top:8px}
 .alert .src a{color:var(--accent);font-weight:600}
 .note{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px;font-size:.8rem;line-height:1.55;color:var(--ink)}
@@ -912,14 +913,14 @@ function outbreakSpots() {
         const f = [n, n + '군', n + '시', n + '구'].map(x => c.find(g => g.name === x)).find(Boolean) || c.find(g => g.name.startsWith(n + '시'));
         if (!f) return;
         if (!spots.has(f.id)) spots.set(f.id, {f, items: [], emds: new Map()});
-        spots.get(f.id).items.push({k: disKey(r.dis), txt: `${md(r.d)} ${r.dis} (${r.sp})`});
+        spots.get(f.id).items.push({k: disKey(r.dis), txt: `${md(r.d)} ${r.dis} (${r.sp}${r.src ? ' · ' + r.src : ''})`});
       });
     });
-    (r.emd || []).forEach(s => {                  // '시군 읍면동' (KAHIS 공개 주소의 읍면동까지만, 리·농장명은 싣지 않는다)
+    (r.emd || []).forEach(s => {                  // '시군 읍면동' (KAHIS·WADIS 공개 주소의 읍면동까지만, 리·농장명은 싣지 않는다)
       const [sg, en] = s.split(' '), sp = [...spots.values()].find(x => x.f.name === sg);
       if (!sp || !en) return;
       if (!sp.emds.has(en)) sp.emds.set(en, []);
-      sp.emds.get(en).push({k: disKey(r.dis), txt: `${md(r.d)} ${r.dis} (${r.sp})`});
+      sp.emds.get(en).push({k: disKey(r.dis), txt: `${md(r.d)} ${r.dis} (${r.sp}${r.src ? ' · ' + r.src : ''})`});
     });
   });
   return [...spots.values()];
@@ -1140,8 +1141,8 @@ function renderAlert() {
       <div class="src">${esc(D.lumpy)} · 출처: ${D.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>`).join(' · ')}</div>
     </div>
     <div>
-      <div class="ah"><h2>최근 발생 지역</h2><small>국가가축방역통합시스템(KAHIS) 자료 기준 · 시군 단위 · 방역 참고용</small><small class="lg"><i></i>발생 30일 이내</small></div>
-      <ul class="rl" id="rl">${rec.length ? '' : '<li class="none">최근 30일 안에 신고된 발생이 없습니다.</li>'}${rec.map((r, i) => `<li${i >= RL_N ? ' hidden' : ''}><i class="dot${isFresh(r.d) ? '' : ' off'}" style="--c:${DIS[disKey(r.dis)][1]}" ${isFresh(r.d) ? 'role="img" aria-label="발생 30일 이내"' : 'aria-hidden="true"'}></i><span class="d">${md(r.d)}</span><span class="k ${cls[r.dis] || ''}">${esc(r.dis)}</span><span class="l">${esc(r.loc)} <small>${esc(r.sp)}</small></span></li>`).join('')}</ul>
+      <div class="ah"><h2>최근 발생 지역</h2><small>KAHIS · 농식품부 속보 · 재난문자 · WADIS(야생) 기준 · 시군 단위 · 방역 참고용</small><small class="lg"><i></i>발생 30일 이내</small></div>
+      <ul class="rl" id="rl">${rec.length ? '' : '<li class="none">최근 30일 안에 신고된 발생이 없습니다.</li>'}${rec.map((r, i) => `<li${i >= RL_N ? ' hidden' : ''}><i class="dot${isFresh(r.d) ? '' : ' off'}" style="--c:${DIS[disKey(r.dis)][1]}" ${isFresh(r.d) ? 'role="img" aria-label="발생 30일 이내"' : 'aria-hidden="true"'}></i><span class="d">${md(r.d)}</span><span class="k ${cls[r.dis] || ''}">${esc(r.dis)}</span><span class="l">${esc(r.loc)} <small>${esc(r.sp)}</small>${r.src ? `<span class="tag">${esc(r.src)}</span>` : ''}</span></li>`).join('')}</ul>
       ${rec.length > RL_N ? `<button type="button" class="more" id="rlMore" aria-expanded="false" aria-controls="rl">더 보기 (${rec.length - RL_N}건)</button>` : ''}
     </div>`;
   el.hidden = false;

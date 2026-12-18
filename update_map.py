@@ -331,16 +331,18 @@ def fetch_all(fetched):
 
 
 def patch_disease():
-    """--disease-only: data/ 없이, 이미 만든 hanwoo_map.html 안의 질병 현황(disease)만 바꾼다."""
+    """--disease-only: data/ 없이, hanwoo_map.html 의 DATA 에서 disease 만 바꿔 map_template.html 로 다시 만든다."""
     html = OUT.read_text(encoding="utf-8")
-    key = '"disease":'
-    i = html.index(key) + len(key)
-    _, j = json.JSONDecoder().raw_decode(html, i)
-    new = json.dumps(json.loads(DISEASE.read_text(encoding="utf-8")), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    marker = "const DATA = "
+    i = html.index(marker) + len(marker)
+    data, _ = json.JSONDecoder().raw_decode(html, i)
+    data["disease"] = json.loads(DISEASE.read_text(encoding="utf-8"))
+    new_html = TEMPLATE.read_text(encoding="utf-8").replace(
+        "__DATA__", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
     tmp = OUT.with_suffix(".tmp")
-    tmp.write_text(html[:i] + new + html[j:], encoding="utf-8")
+    tmp.write_text(new_html, encoding="utf-8")
     tmp.replace(OUT)
-    print(f"질병 현황만 갱신: {OUT.name}")
+    print(f"질병 현황·화면 갱신: {OUT.name}")
 
 
 def main():
