@@ -57,7 +57,7 @@ select,button.btn{font:inherit;color:var(--ink);background:var(--panel);border:1
 .kpi em .sm{display:none}
 @media (max-width:640px){.kpis{padding:10px 0}.kpi{padding:0 9px}.kpi span{font-size:.7rem;line-height:1.3}.kpi b{font-size:1.02rem}.kpi:first-child b{white-space:nowrap}.kpi b small{margin-left:.15em}.kpi em{font-size:.7rem;line-height:1.3}.kpi em .lg{display:none}.kpi em .sm{display:inline}}
 .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
-@media (max-width:820px){.grid{grid-template-columns:1fr}}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
 .picker{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .picker label{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--muted)}
@@ -460,8 +460,8 @@ html:not(.dz) header h1{position:absolute;width:1px;height:1px;overflow:hidden;c
 html:not(.dz) header{display:block;margin-bottom:12px}
 html:not(.dz) .modes{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
 .modes button{font:inherit;color:inherit;border:0;background:none;text-align:left;cursor:pointer;padding:14px 4px 12px;border-bottom:4px solid transparent;display:grid;gap:2px;min-width:0}
-.modes button b{font-family:var(--fb);font-size:1.3rem;font-weight:700;letter-spacing:-.02em;color:#8A9291}
-.modes button span{font-size:.84rem;color:#8A9291;overflow-wrap:anywhere}
+.modes button b{font-family:var(--fb);font-size:1.3rem;font-weight:700;letter-spacing:-.02em;color:#59605F}
+.modes button span{font-size:.84rem;color:#59605F;overflow-wrap:anywhere}
 .modes button[aria-selected="true"] b{color:var(--ink)}
 .modes button[aria-selected="true"] span{color:var(--muted)}
 html.m-herd .modes [data-m="herd"]{border-bottom-color:#2a7640}
@@ -476,7 +476,7 @@ html.m-herd:not(.dz) #alert,html.m-herd:not(.dz) #dots,html.m-herd:not(.dz) .dot
 .lad[data-l="1"] .bars3 i:nth-child(1){background:#2fb0ee}
 .lad[data-l="2"] .bars3 i:nth-child(-n+2){background:#f2b807}
 .lad[data-l="3"] .bars3 i{background:#dc3a33}
-.lad .lbl{display:grid;grid-template-columns:repeat(3,1fr);font-size:.7rem;color:#8A9291;margin-top:3px}
+.lad .lbl{display:grid;grid-template-columns:repeat(3,1fr);font-size:.7rem;color:#59605F;margin-top:3px}
 .lad .lbl span.on{color:var(--ink);font-weight:700}
 /* 질병 발생 화면 */
 html.m-dis:not(.dz) .kpis,html.m-dis:not(.dz) .metricbar,html.m-dis:not(.dz) .legend,html.m-dis:not(.dz) .side,html.m-dis:not(.dz) #asof{display:none}
